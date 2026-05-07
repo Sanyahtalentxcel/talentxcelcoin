@@ -1,0 +1,295 @@
+{
+  "name": "TalentXcel Controlled Autonomous Growth OS",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "trend-scan-schedule",
+      "name": "Every 30 min - Trend Scan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.GROWTH_HUB_URL + '/api/automation/trigger'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cron-secret",
+              "value": "={{$env.CRON_SECRET}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": {
+          "pipeline": "trend-scan",
+          "mode": "run",
+          "payload": {
+            "limit": 8
+          }
+        }
+      },
+      "id": "trend-scan-request",
+      "name": "Run Trend Scan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "id": "content-cycle-schedule",
+      "name": "Every 2 hours - Content Cycle",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.GROWTH_HUB_URL + '/api/automation/trigger'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cron-secret",
+              "value": "={{$env.CRON_SECRET}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": {
+          "pipeline": "content-cycle",
+          "mode": "run",
+          "payload": {
+            "topic": "ATS score checker India",
+            "cluster": "ai-careers"
+          }
+        }
+      },
+      "id": "content-cycle-request",
+      "name": "Create Content Draft Pack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 180]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "seo-daily-schedule",
+      "name": "Daily - SEO Drafts",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 360]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.GROWTH_HUB_URL + '/api/automation/trigger'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cron-secret",
+              "value": "={{$env.CRON_SECRET}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": {
+          "pipeline": "seo-daily",
+          "mode": "run",
+          "payload": {
+            "limit": 8
+          }
+        }
+      },
+      "id": "seo-daily-request",
+      "name": "Create SEO Drafts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 360]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "tool-share-schedule",
+      "name": "Hourly - Tool Share Assets",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 540]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.GROWTH_HUB_URL + '/api/automation/trigger'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cron-secret",
+              "value": "={{$env.CRON_SECRET}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": {
+          "pipeline": "tool-distribution",
+          "mode": "run",
+          "payload": {
+            "limit": 5
+          }
+        }
+      },
+      "id": "tool-share-request",
+      "name": "Create Tool Share Packs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 540]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "nightly-report-schedule",
+      "name": "Nightly - Growth Report",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 720]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.GROWTH_HUB_URL + '/api/automation/trigger'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cron-secret",
+              "value": "={{$env.CRON_SECRET}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": {
+          "pipeline": "analytics-nightly",
+          "mode": "run",
+          "payload": {}
+        }
+      },
+      "id": "nightly-report-request",
+      "name": "Create Nightly Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 720]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "worker-schedule",
+      "name": "Every 5 min - Queue Worker",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [560, 360]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.GROWTH_HUB_URL + '/api/automation/worker?limit=5'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cron-secret",
+              "value": "={{$env.CRON_SECRET}}"
+            }
+          ]
+        }
+      },
+      "id": "worker-request",
+      "name": "Process Supabase Queue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [820, 360]
+    }
+  ],
+  "connections": {
+    "Every 30 min - Trend Scan": {
+      "main": [[{ "node": "Run Trend Scan", "type": "main", "index": 0 }]]
+    },
+    "Every 2 hours - Content Cycle": {
+      "main": [[{ "node": "Create Content Draft Pack", "type": "main", "index": 0 }]]
+    },
+    "Daily - SEO Drafts": {
+      "main": [[{ "node": "Create SEO Drafts", "type": "main", "index": 0 }]]
+    },
+    "Hourly - Tool Share Assets": {
+      "main": [[{ "node": "Create Tool Share Packs", "type": "main", "index": 0 }]]
+    },
+    "Nightly - Growth Report": {
+      "main": [[{ "node": "Create Nightly Report", "type": "main", "index": 0 }]]
+    },
+    "Every 5 min - Queue Worker": {
+      "main": [[{ "node": "Process Supabase Queue", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

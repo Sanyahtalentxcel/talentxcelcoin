@@ -1,0 +1,144 @@
+{
+  "name": "TalentXcel Autonomous Social Distribution",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "id": "founder-update-schedule",
+      "name": "Every 2 hours - Founder Pack",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.GROWTH_HUB_URL + '/api/social/repurpose'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cron-secret",
+              "value": "={{$env.CRON_SECRET}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": {
+          "mode": "founder-update",
+          "sourceType": "founder_update",
+          "schedule": true
+        }
+      },
+      "id": "founder-update-request",
+      "name": "Generate Founder Social Pack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [280, 0]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "publish-due-schedule",
+      "name": "Every 30 min - Publish Due",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.GROWTH_HUB_URL + '/api/social/publish'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cron-secret",
+              "value": "={{$env.CRON_SECRET}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": {
+          "due": true,
+          "limit": 5
+        }
+      },
+      "id": "publish-due-request",
+      "name": "Publish Approved Scheduled Posts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [280, 200]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "nightly-social-optimize",
+      "name": "Nightly - Social Optimization",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.GROWTH_HUB_URL + '/api/social/optimize'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cron-secret",
+              "value": "={{$env.CRON_SECRET}}"
+            }
+          ]
+        }
+      },
+      "id": "social-optimize-request",
+      "name": "Create Social Optimization Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [280, 400]
+    }
+  ],
+  "connections": {
+    "Every 2 hours - Founder Pack": {
+      "main": [[{ "node": "Generate Founder Social Pack", "type": "main", "index": 0 }]]
+    },
+    "Every 30 min - Publish Due": {
+      "main": [[{ "node": "Publish Approved Scheduled Posts", "type": "main", "index": 0 }]]
+    },
+    "Nightly - Social Optimization": {
+      "main": [[{ "node": "Create Social Optimization Report", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
